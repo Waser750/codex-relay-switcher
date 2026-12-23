@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md) · [Project comparison](docs/comparison.zh-CN.md) · [Testing](docs/testing.md) · [Security](SECURITY.md)
 
-**Windows · source preview 0.1.0-alpha.1** — Select OpenAI or one trusted Responses relay for each conversation in the native Codex model menu. The same model ID can appear twice, with a different route label. In-flight changes apply to the next turn.
+**Windows · source preview 0.1.0-alpha.2** — Select OpenAI or one trusted Responses relay for each conversation in the native Codex model menu. The same model ID can appear twice, with a different route label. In-flight changes apply to the next turn.
 
-Independent community software. No affiliation with OpenAI. Bring your own installed desktop client, official sign-in and relay credential. The supplied tests use synthetic data. This preview has not been validated end to end in a fresh live desktop session.
+Independent community software. No affiliation with OpenAI. Bring your own installed desktop client, official sign-in and relay credential. The supplied tests use synthetic data. The Windows desktop smoke test uses a separate profile and a local HTTPS test relay. Live service sign-in, production gateways and physical phones remain unverified.
 
 ## What you get
 
@@ -26,11 +26,13 @@ Use a recent 64-bit Windows installation, the Microsoft Store Codex desktop pack
 3. Run **setup.cmd** from an interactive terminal. Enter an HTTPS API base URL such as `https://relay.example/v1`, a display name, comma-separated native model IDs supported by your gateway and a bearer key at the hidden prompt. The relay must accept POST to `/responses` under that base URL, streaming SSE, native tools and the request encoding used by Codex. Setup does not validate the remote endpoint.
 4. Finish other work and fully exit Codex, including the tray. Run **start.cmd**. The launcher refuses to take over an existing desktop. Sign in if prompted. Check for both `OpenAI · …` and `Relay / your-name · …` before using a relay chat. Test with non-sensitive text first.
 
+**Complete the desktop's Windows sandbox setup before sending.** In testing, the native CLI exited twice on the first send to a restored thread after setup was cancelled. The desktop's non-administrator setup option worked in our test profile. If setup was cancelled, finish it and restart the desktop. For messages marked as unconfirmed, check the chat and provider before retrying to avoid duplicate requests.
+
 If a desktop update starts the bundled backend, finish any work, fully exit the app and launch again with **start.cmd**. The app's **Settings → General → Update app when idle** preference can affect restarts. No scheduled task or startup hook is installed.
 
 ## Data boundary
 
-The launcher supplies a private `CODEX_HOME` under `%LOCALAPPDATA%\CodexRelaySwitcher\home` and checks the home reported during initialization. It requests a separate Electron data path. Desktop-wide settings, account state, cloud features and OS credentials may still be shared. This is not an OS sandbox. Only run one desktop instance. No existing chat database or auth file is imported.
+The launcher supplies a private `CODEX_HOME` under `%LOCALAPPDATA%\CodexRelaySwitcher\home` and checks the home reported during initialization. The launcher passes the same private desktop directory to Chromium at startup and to Electron during initialization. Desktop-wide settings, account state, cloud features and OS credentials may still be shared. This is not an OS sandbox. Only run one desktop instance. No existing chat database or auth file is imported.
 
 **Selecting a different route may disclose conversation history, files, tool outputs, title generation and input suggestions to that provider.** Review [security and recovery](SECURITY.md) before first use. Relay auto-review forwarding is opt-in and relay realtime voice is disabled. Existing OpenAI chats created inside this private profile may need one native continuation on the first cross-provider send. Temporary chats cannot change routes.
 

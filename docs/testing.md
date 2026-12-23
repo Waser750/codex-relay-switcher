@@ -37,4 +37,10 @@ Each test builds the C# host in a temporary directory, uses a disposable home wi
 
 Local checks on 2026-12-23 used 64-bit Windows, Python 3.14.2, the Store desktop package 26.1218.5643.0 and codex-cli 0.180.0-alpha.5. The tests do not establish compatibility with other releases.
 
-Before treating any build as stable, use a separate Windows test account to verify installation, login, the native menu, real relay limits and streaming, reopening after a desktop update and return to the normal launcher. Exercise mobile remote control and optional review and recovery flags separately. Check actual requests and history. An apparent success message in a model reply is insufficient.
+## Windows desktop smoke test
+
+On the same Store build, a second Windows session with a separate home exposed a startup failure in alpha.1. Chromium attempted to lock the usual user data directory before Electron read its override. Alpha.2 supplies the private directory to both layers. Keep the regular desktop closed during normal use.
+
+The desktop check uses synthetic API credentials and a local HTTPS Responses server with a temporary certificate trusted only by the test process. Inspect the native model menu and check the received model ID and synthetic history on the server. Switch back to the same model on OpenAI, check the route record, then select a different relay model. Quit the test desktop, relaunch it, reopen the conversation, send another marker and verify the same conversation ID and one native history file. Keep production credentials out of this test.
+
+The desktop check covers the UI and routing. Live OpenAI inference, real gateway compatibility, Windows sandbox provisioning, mobile pairing and optional review and recovery flags require separate tests. Before a stable release, also test real account login, desktop updates and rollback under a separate Windows user.

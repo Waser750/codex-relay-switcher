@@ -155,6 +155,11 @@ def environment(data, cli, host, enable_review=False, archive_recovery=False):
     return env
 
 
+def desktop_command(entry, env):
+    # Chromium takes its profile lock before the desktop reads Electron overrides.
+    return [entry, '--user-data-dir=' + env['CODEX_ELECTRON_USER_DATA_PATH']]
+
+
 def main():
     import argparse
     sys.path.insert(0,str(root))
@@ -210,7 +215,7 @@ def main():
     if (data/'disabled.flag').exists():sys.exit('Profile disabled')
     (data/'home').mkdir(exist_ok=True)
     status=data/'handshake.txt'
-    desktop=subprocess.Popen([entry],cwd=app.parent,env=env,stdin=-3,stdout=-3,stderr=-3)
+    desktop=subprocess.Popen(desktop_command(entry,env),cwd=app.parent,env=env,stdin=-3,stdout=-3,stderr=-3)
     for _ in range(120):
         time.sleep(.25)
         try:
@@ -218,7 +223,8 @@ def main():
                 print('Desktop backend connected. Check for Relay / labels in the model menu.')
                 return
         except OSError:pass
-        if desktop.poll() is not None:break
+        if desktop.poll() is not None:
+            sys.exit(f'Desktop exited before the backend handshake (code {desktop.returncode}). Check for an existing instance or a locked profile.')
     sys.exit('No confirmed backend handshake. Check Desktop and fully exit it before trying again.')
 
 

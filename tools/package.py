@@ -5,7 +5,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "codex-relay-switcher-0.1.0-alpha.1"
+NAME = "codex-relay-switcher-0.1.0-alpha.2"
 FILES = """
 .gitattributes .gitignore .github/workflows/windows.yml
 LICENSE README.md README.zh-CN.md SECURITY.md

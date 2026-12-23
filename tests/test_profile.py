@@ -63,6 +63,16 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(child['CRS_REVIEW'], '0')
         self.assertEqual(child['CRS_ARCHIVE_RECOVERY'], '0')
 
+    def test_chromium_and_electron_use_the_same_private_profile(self):
+        root = self.base / 'directory with spaces' / vault.NAME
+        child = launch.environment(root, 'cli.exe', 'host.exe')
+        entry = self.base / 'desktop.exe'
+        self.assertEqual(child['CODEX_ELECTRON_USER_DATA_PATH'], str(root / 'desktop'))
+        self.assertEqual(launch.desktop_command(entry, child),
+                         [entry, '--user-data-dir=' + str(root / 'desktop')])
+        with self.assertRaises(KeyError):
+            launch.desktop_command(entry, {})
+
     def test_duplicate_desktop(self):
         app = self.base/'ChatGPT.exe'
         host = self.base/'PickerHost.exe'
